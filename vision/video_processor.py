@@ -1,5 +1,6 @@
 import cv2
 import av
+import mediapipe as mp
 
 from streamlit_webrtc import VideoProcessorBase
 
@@ -18,45 +19,54 @@ class VideoProcessor(VideoProcessorBase):
 
     def recv(self, frame):
 
-        image = frame.to_ndarray(format="bgr24")
+        try:
+            image = frame.to_ndarray(format="bgr24")
 
-        landmarks = self.pose_detector.detect_pose(image)
+            landmarks = self.pose_detector.detect_pose(image)
 
-        posture = self.movement_analyzer.analyze(landmarks)
+            posture = self.movement_analyzer.analyze(landmarks)
 
-        alert = self.fall_detector.detect(posture)
+            alert = self.fall_detector.detect(posture)
 
-        if landmarks is not None:
+            if landmarks is not None:
 
-            import mediapipe as mp
+                mp.solutions.drawing_utils.draw_landmarks(
+                    image,
+                    landmarks,
+                    mp.solutions.pose.POSE_CONNECTIONS
+                )
 
-            mp.solutions.drawing_utils.draw_landmarks(
+            cv2.putText(
                 image,
-                landmarks,
-                mp.solutions.pose.POSE_CONNECTIONS
+                f"Posture: {posture}",
+                (20, 40),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                (0, 255, 0),
+                2
             )
 
-        cv2.putText(
-            image,
-            f"Posture: {posture}",
-            (20, 40),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.7,
-            (0, 255, 0),
-            2
-        )
+            cv2.putText(
+                image,
+                f"Status: {alert}",
+                (20, 80),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                (0, 0, 255),
+                2
+            )
 
-        cv2.putText(
-            image,
-            f"Status: {alert}",
-            (20, 80),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.7,
-            (0, 0, 255),
-            2
-        )
+            return av.VideoFrame.from_ndarray(
+                image,
+                format="bgr24"
+            )
 
-        return av.VideoFrame.from_ndarray(
-            image,
-            format="bgr24"
-        )
+        except Exception as error:
+
+            print(f"Video Processing Error: {error}")
+
+            return frame
+
+    def close(self):
+
+        self.pose_detector.close()
