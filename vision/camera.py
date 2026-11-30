@@ -1,4 +1,3 @@
-
 import cv2
 
 
@@ -14,6 +13,9 @@ class Camera:
 
     def read_frame(self):
 
+        if not self.is_opened():
+            return None
+
         success, frame = self.camera.read()
 
         if success:
@@ -23,5 +25,5 @@ class Camera:
 
     def release(self):
 
-        self.camera.release()
-
+        if self.camera is not None:
+            self.camera.release()
