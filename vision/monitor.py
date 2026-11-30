@@ -36,5 +36,8 @@ class ElderlyMonitor:
 
     def stop(self):
 
+    if self.camera is not None:
         self.camera.release()
+
+    if self.pose_detector is not None:
         self.pose_detector.close()
