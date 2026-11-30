@@ -19,6 +19,10 @@ class PoseDetector:
 
     def detect_pose(self, frame):
 
+    if frame is None:
+        return None
+
+    try:
         rgb_frame = cv2.cvtColor(
             frame,
             cv2.COLOR_BGR2RGB
@@ -29,6 +33,10 @@ class PoseDetector:
         if results.pose_landmarks:
             return results.pose_landmarks
 
+        return None
+
+    except Exception as error:
+        print(f"Pose Detection Error: {error}")
         return None
 
     def close(self):
