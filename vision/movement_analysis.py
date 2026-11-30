@@ -7,49 +7,56 @@ class MovementAnalyzer:
 
         points = landmarks.landmark
 
-        # نقاط الجسم الأساسية
+        # نقاط الكتف والورك
         left_shoulder = points[11]
         right_shoulder = points[12]
 
         left_hip = points[23]
         right_hip = points[24]
 
-        left_knee = points[25]
-        right_knee = points[26]
-
         # التأكد من وضوح النقاط
         required_points = [
             left_shoulder,
             right_shoulder,
             left_hip,
-            right_hip,
-            left_knee,
-            right_knee
+            right_hip
         ]
 
         for point in required_points:
-            if point.visibility < 0.5:
+            if point.visibility < 0.6:
                 return "Unknown"
 
-        # حساب متوسط مواقع الجسم
+        # حساب مركز الكتفين والوركين
+        shoulder_x = (
+            left_shoulder.x + right_shoulder.x
+        ) / 2
+
         shoulder_y = (
             left_shoulder.y + right_shoulder.y
+        ) / 2
+
+        hip_x = (
+            left_hip.x + right_hip.x
         ) / 2
 
         hip_y = (
             left_hip.y + right_hip.y
         ) / 2
 
-        knee_y = (
-            left_knee.y + right_knee.y
-        ) / 2
+        # حساب اتجاه الجذع
+        horizontal_difference = abs(
+            shoulder_x - hip_x
+        )
 
-        # تحليل وضعية الجسم بشكل أولي
-        if abs(shoulder_y - hip_y) < 0.15:
-            return "Possibly Lying"
+        vertical_difference = abs(
+            shoulder_y - hip_y
+        )
 
-        elif abs(hip_y - knee_y) < 0.12:
-            return "Possibly Sitting"
+        if horizontal_difference > vertical_difference * 1.5:
+            return "Possibly Horizontal"
+
+        elif vertical_difference > horizontal_difference * 1.5:
+            return "Possibly Upright"
 
         else:
-            return "Possibly Standing"
+            return "Uncertain"
