@@ -1,5 +1,6 @@
 
 import mediapipe as mp
+import cv2
 
 
 class PoseDetector:
@@ -18,9 +19,17 @@ class PoseDetector:
 
     def detect_pose(self, frame):
 
-        results = self.pose.process(frame)
+        rgb_frame = cv2.cvtColor(
+            frame,
+            cv2.COLOR_BGR2RGB
+        )
+
+        results = self.pose.process(rgb_frame)
 
         if results.pose_landmarks:
             return results.pose_landmarks
 
         return None
+
+    def close(self):
+        self.pose.close()
