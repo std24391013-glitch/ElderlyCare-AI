@@ -9,21 +9,30 @@ class Camera:
 
     def is_opened(self):
 
-        return self.camera.isOpened()
+        return (
+            self.camera is not None
+            and self.camera.isOpened()
+        )
 
     def read_frame(self):
 
         if not self.is_opened():
             return None
 
-        success, frame = self.camera.read()
+        try:
+            success, frame = self.camera.read()
 
-        if success:
-            return frame
+            if success and frame is not None:
+                return frame
 
-        return None
+            return None
+
+        except Exception as error:
+            print(f"Camera Error: {error}")
+            return None
 
     def release(self):
 
         if self.camera is not None:
             self.camera.release()
+            self.camera = None
