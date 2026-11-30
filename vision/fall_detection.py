@@ -11,11 +11,14 @@ class FallDetector:
 
         current_time = time.time()
 
-        if posture == "Unknown":
-            return "Insufficient Data"
+        if posture in ["Unknown", "Uncertain"]:
+    self.change_time = None
+    self.previous_posture = posture
 
-        if posture == "Uncertain":
-            return "Uncertain Movement"
+    if posture == "Unknown":
+        return "Insufficient Data"
+
+    return "Uncertain Movement"
 
         if posture == "Possibly Horizontal":
 
