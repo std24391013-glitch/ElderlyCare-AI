@@ -1,3 +1,4 @@
+
 class MovementAnalyzer:
 
     def analyze(self, landmarks):
@@ -24,12 +25,12 @@ class MovementAnalyzer:
 
         for point in required_points:
 
-    if (
-        point.visibility < 0.6
-        or not (0 <= point.x <= 1)
-        or not (0 <= point.y <= 1)
-    ):
-        return "Unknown"
+            if (
+                point.visibility < 0.6
+                or not (0 <= point.x <= 1)
+                or not (0 <= point.y <= 1)
+            ):
+                return "Unknown"
 
         # حساب مركز الكتفين والوركين
         shoulder_x = (
